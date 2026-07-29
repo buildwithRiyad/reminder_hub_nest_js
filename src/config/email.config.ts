@@ -32,10 +32,14 @@ export const emailConfig = registerAs('email', (): EmailConfiguration => {
     password: readOptionalEnvironmentVariable('SMTP_PASS'),
     from: readRequiredEnvironmentVariable('SMTP_FROM'),
     secure: readBooleanEnvironmentVariable('SMTP_SECURE'),
-    poolMaxConnections: readIntegerEnvironmentVariable('SMTP_POOL_MAX_CONNECTIONS'),
+    poolMaxConnections: readIntegerEnvironmentVariable(
+      'SMTP_POOL_MAX_CONNECTIONS',
+    ),
     poolMaxMessages: readIntegerEnvironmentVariable('SMTP_POOL_MAX_MESSAGES'),
     timeoutMs: readIntegerEnvironmentVariable('SMTP_TIMEOUT_MS'),
-    allowSystemFallback: readBooleanEnvironmentVariable('ALLOW_SYSTEM_EMAIL_FALLBACK'),
+    allowSystemFallback: readBooleanEnvironmentVariable(
+      'ALLOW_SYSTEM_EMAIL_FALLBACK',
+    ),
   };
 });
 

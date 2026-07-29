@@ -1,4 +1,8 @@
-import Joi, { type CustomHelpers, type ErrorReport, type ObjectSchema } from 'joi';
+import Joi, {
+  type CustomHelpers,
+  type ErrorReport,
+  type ObjectSchema,
+} from 'joi';
 
 import {
   ApplicationLogLevel,
@@ -9,15 +13,20 @@ import {
   NodeEnvironment,
 } from './environment-variables';
 
-const DEVELOPMENT_JWT_SECRET = 'development-only-jwt-secret-change-before-production';
+const DEVELOPMENT_JWT_SECRET =
+  'development-only-jwt-secret-change-before-production';
 const DEVELOPMENT_DATABASE_PASSWORD = 'development-only-database-password';
-const DEVELOPMENT_TELEGRAM_WEBHOOK_SECRET = 'development-only-telegram-webhook-secret';
+const DEVELOPMENT_TELEGRAM_WEBHOOK_SECRET =
+  'development-only-telegram-webhook-secret';
 
 const optionalCredential = Joi.string().trim().empty('').optional();
 const positiveInteger = Joi.number().integer().min(1);
 const nonNegativeInteger = Joi.number().integer().min(0);
 
-function validateIanaTimezone(value: string, helpers: CustomHelpers<string>): string | ErrorReport {
+function validateIanaTimezone(
+  value: string,
+  helpers: CustomHelpers<string>,
+): string | ErrorReport {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: value }).format();
     return value;
@@ -47,10 +56,14 @@ function isWeakSecret(value: string): boolean {
   );
 }
 
-function rejectWeakSecret(value: string, helpers: CustomHelpers<string>): string | ErrorReport {
+function rejectWeakSecret(
+  value: string,
+  helpers: CustomHelpers<string>,
+): string | ErrorReport {
   if (isWeakSecret(value)) {
     return helpers.message({
-      custom: '{{#label}} must not use placeholder, development, or low-entropy credentials',
+      custom:
+        '{{#label}} must not use placeholder, development, or low-entropy credentials',
     });
   }
 
@@ -69,124 +82,140 @@ const productionDatabasePassword = Joi.string()
   .required()
   .custom(rejectWeakSecret, 'strong production database password');
 
-const environmentSchema: ObjectSchema<EnvironmentVariables> = Joi.object<EnvironmentVariables>({
-  NODE_ENV: Joi.string()
-    .valid(...Object.values(NodeEnvironment))
-    .default(NodeEnvironment.Development),
-  APP_ROLE: Joi.string()
-    .valid(...Object.values(ApplicationRole))
-    .default(ApplicationRole.Api),
-  PORT: Joi.number().port().default(3000),
-  API_PREFIX: Joi.string()
-    .trim()
-    .pattern(/^[a-zA-Z0-9](?:[a-zA-Z0-9/_-]*[a-zA-Z0-9])?$/)
-    .default('api/v1'),
-  SWAGGER_ENABLED: Joi.boolean().default(true),
-  FRONTEND_URL: Joi.string()
-    .uri({ scheme: ['http', 'https'] })
-    .default('http://localhost:3001'),
+const environmentSchema: ObjectSchema<EnvironmentVariables> =
+  Joi.object<EnvironmentVariables>({
+    NODE_ENV: Joi.string()
+      .valid(...Object.values(NodeEnvironment))
+      .default(NodeEnvironment.Development),
+    APP_ROLE: Joi.string()
+      .valid(...Object.values(ApplicationRole))
+      .default(ApplicationRole.Api),
+    PORT: Joi.number().port().default(3000),
+    API_PREFIX: Joi.string()
+      .trim()
+      .pattern(/^[a-zA-Z0-9](?:[a-zA-Z0-9/_-]*[a-zA-Z0-9])?$/)
+      .default('api/v1'),
+    SWAGGER_ENABLED: Joi.boolean().default(true),
+    FRONTEND_URL: Joi.string()
+      .uri({ scheme: ['http', 'https'] })
+      .default('http://localhost:3001'),
 
-  DATABASE_HOST: Joi.string().trim().hostname().default('postgres'),
-  DATABASE_PORT: Joi.number().port().default(5432),
-  DATABASE_NAME: Joi.string().trim().min(1).max(63).default('reminder_platform'),
-  DATABASE_USER: Joi.string().trim().min(1).max(63).default('reminder_app'),
-  DATABASE_PASSWORD: Joi.when('NODE_ENV', {
-    is: NodeEnvironment.Production,
-    then: productionDatabasePassword,
-    otherwise: Joi.string().trim().min(1).default(DEVELOPMENT_DATABASE_PASSWORD),
-  }),
-  DATABASE_SSL: Joi.boolean().default(false),
-  DATABASE_POOL_MAX: positiveInteger.max(1_000).default(20),
-  DATABASE_POOL_MIN: nonNegativeInteger.max(Joi.ref('DATABASE_POOL_MAX')).default(2),
-  DATABASE_CONNECTION_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
+    DATABASE_HOST: Joi.string().trim().hostname().default('postgres'),
+    DATABASE_PORT: Joi.number().port().default(5432),
+    DATABASE_NAME: Joi.string()
+      .trim()
+      .min(1)
+      .max(63)
+      .default('reminder_platform'),
+    DATABASE_USER: Joi.string().trim().min(1).max(63).default('reminder_app'),
+    DATABASE_PASSWORD: Joi.when('NODE_ENV', {
+      is: NodeEnvironment.Production,
+      then: productionDatabasePassword,
+      otherwise: Joi.string()
+        .trim()
+        .min(1)
+        .default(DEVELOPMENT_DATABASE_PASSWORD),
+    }),
+    DATABASE_SSL: Joi.boolean().default(false),
+    DATABASE_POOL_MAX: positiveInteger.max(1_000).default(20),
+    DATABASE_POOL_MIN: nonNegativeInteger
+      .max(Joi.ref('DATABASE_POOL_MAX'))
+      .default(2),
+    DATABASE_CONNECTION_TIMEOUT_MS: positiveInteger
+      .max(300_000)
+      .default(10_000),
 
-  JWT_SECRET: Joi.when('NODE_ENV', {
-    is: NodeEnvironment.Production,
-    then: productionJwtSecret,
-    otherwise: Joi.string().trim().min(32).default(DEVELOPMENT_JWT_SECRET),
-  }),
-  JWT_EXPIRES_IN: Joi.string()
-    .trim()
-    .pattern(/^\d+(?:ms|s|m|h|d|w|y)$/)
-    .default('15m'),
-  JWT_COOKIE_NAME: Joi.string()
-    .trim()
-    .pattern(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/)
-    .default('access_token'),
-  JWT_COOKIE_SECURE: Joi.boolean().default(false),
+    JWT_SECRET: Joi.when('NODE_ENV', {
+      is: NodeEnvironment.Production,
+      then: productionJwtSecret,
+      otherwise: Joi.string().trim().min(32).default(DEVELOPMENT_JWT_SECRET),
+    }),
+    JWT_EXPIRES_IN: Joi.string()
+      .trim()
+      .pattern(/^\d+(?:ms|s|m|h|d|w|y)$/)
+      .default('15m'),
+    JWT_COOKIE_NAME: Joi.string()
+      .trim()
+      .pattern(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/)
+      .default('access_token'),
+    JWT_COOKIE_SECURE: Joi.boolean().default(false),
 
-  GOOGLE_CLIENT_ID: optionalCredential,
-  GOOGLE_CLIENT_SECRET: optionalCredential,
-  GOOGLE_CALLBACK_URL: Joi.string()
-    .uri({ scheme: ['http', 'https'] })
-    .default('http://localhost:3000/api/v1/auth/google/callback'),
+    GOOGLE_CLIENT_ID: optionalCredential,
+    GOOGLE_CLIENT_SECRET: optionalCredential,
+    GOOGLE_CALLBACK_URL: Joi.string()
+      .uri({ scheme: ['http', 'https'] })
+      .default('http://localhost:3000/api/v1/auth/google/callback'),
 
-  GMAIL_OAUTH_CLIENT_ID: optionalCredential,
-  GMAIL_OAUTH_CLIENT_SECRET: optionalCredential,
-  GMAIL_OAUTH_CALLBACK_URL: Joi.string()
-    .uri({ scheme: ['http', 'https'] })
-    .default('http://localhost:3000/api/v1/email-accounts/gmail/callback'),
-  GMAIL_OAUTH_SCOPES: Joi.string().trim().default(GMAIL_SEND_SCOPE),
-  GMAIL_TOKEN_ENCRYPTION_KEY: optionalCredential,
-  GMAIL_TOKEN_ENCRYPTION_KEY_ID: Joi.string()
-    .trim()
-    .pattern(/^[A-Za-z0-9._-]+$/)
-    .default('v1'),
-  GMAIL_SEND_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
-  ALLOW_SYSTEM_EMAIL_FALLBACK: Joi.boolean().default(true),
+    GMAIL_OAUTH_CLIENT_ID: optionalCredential,
+    GMAIL_OAUTH_CLIENT_SECRET: optionalCredential,
+    GMAIL_OAUTH_CALLBACK_URL: Joi.string()
+      .uri({ scheme: ['http', 'https'] })
+      .default('http://localhost:3000/api/v1/email-accounts/gmail/callback'),
+    GMAIL_OAUTH_SCOPES: Joi.string().trim().default(GMAIL_SEND_SCOPE),
+    GMAIL_TOKEN_ENCRYPTION_KEY: optionalCredential,
+    GMAIL_TOKEN_ENCRYPTION_KEY_ID: Joi.string()
+      .trim()
+      .pattern(/^[A-Za-z0-9._-]+$/)
+      .default('v1'),
+    GMAIL_SEND_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
+    ALLOW_SYSTEM_EMAIL_FALLBACK: Joi.boolean().default(true),
 
-  SMTP_HOST: optionalCredential,
-  SMTP_PORT: Joi.number().port().default(587),
-  SMTP_USER: optionalCredential,
-  SMTP_PASS: optionalCredential,
-  SMTP_FROM: Joi.string()
-    .trim()
-    .min(3)
-    .max(320)
-    .default('Reminder Platform <no-reply@example.com>'),
-  SMTP_SECURE: Joi.boolean().default(false),
-  SMTP_POOL_MAX_CONNECTIONS: positiveInteger.max(100).default(5),
-  SMTP_POOL_MAX_MESSAGES: positiveInteger.max(100_000).default(100),
-  SMTP_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
+    SMTP_HOST: optionalCredential,
+    SMTP_PORT: Joi.number().port().default(587),
+    SMTP_USER: optionalCredential,
+    SMTP_PASS: optionalCredential,
+    SMTP_FROM: Joi.string()
+      .trim()
+      .min(3)
+      .max(320)
+      .default('Reminder Platform <no-reply@example.com>'),
+    SMTP_SECURE: Joi.boolean().default(false),
+    SMTP_POOL_MAX_CONNECTIONS: positiveInteger.max(100).default(5),
+    SMTP_POOL_MAX_MESSAGES: positiveInteger.max(100_000).default(100),
+    SMTP_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
 
-  TELEGRAM_BOT_TOKEN: optionalCredential,
-  TELEGRAM_BOT_USERNAME: optionalCredential,
-  TELEGRAM_WEBHOOK_SECRET: optionalCredential.default(DEVELOPMENT_TELEGRAM_WEBHOOK_SECRET),
-  TELEGRAM_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
+    TELEGRAM_BOT_TOKEN: optionalCredential,
+    TELEGRAM_BOT_USERNAME: optionalCredential,
+    TELEGRAM_WEBHOOK_SECRET: optionalCredential.default(
+      DEVELOPMENT_TELEGRAM_WEBHOOK_SECRET,
+    ),
+    TELEGRAM_TIMEOUT_MS: positiveInteger.max(300_000).default(10_000),
 
-  LOG_LEVEL: Joi.string()
-    .valid(...Object.values(ApplicationLogLevel))
-    .default(ApplicationLogLevel.Info),
-  LOG_PRETTY: Joi.boolean().default(false),
+    LOG_LEVEL: Joi.string()
+      .valid(...Object.values(ApplicationLogLevel))
+      .default(ApplicationLogLevel.Info),
+    LOG_PRETTY: Joi.boolean().default(false),
 
-  THROTTLE_TTL_MS: positiveInteger.max(86_400_000).default(60_000),
-  THROTTLE_LIMIT: positiveInteger.max(1_000_000).default(100),
-  AUTH_THROTTLE_LIMIT: positiveInteger.max(Joi.ref('THROTTLE_LIMIT')).default(10),
+    THROTTLE_TTL_MS: positiveInteger.max(86_400_000).default(60_000),
+    THROTTLE_LIMIT: positiveInteger.max(1_000_000).default(100),
+    AUTH_THROTTLE_LIMIT: positiveInteger
+      .max(Joi.ref('THROTTLE_LIMIT'))
+      .default(10),
 
-  SCHEDULER_BATCH_SIZE: positiveInteger.max(10_000).default(100),
-  SCHEDULER_LOCK_KEY: Joi.number()
-    .integer()
-    .min(Number.MIN_SAFE_INTEGER)
-    .max(Number.MAX_SAFE_INTEGER)
-    .default(78_324_591),
-  NOTIFICATION_MAX_RETRIES: nonNegativeInteger.max(100).default(5),
-  SCHEDULED_MESSAGE_MAX_RETRIES: nonNegativeInteger.max(100).default(5),
-  RETRY_BASE_DELAY_MINUTES: positiveInteger.max(10_080).default(5),
-  RETRY_MAX_DELAY_MINUTES: positiveInteger
-    .max(43_200)
-    .min(Joi.ref('RETRY_BASE_DELAY_MINUTES'))
-    .default(360),
-  RECURRING_OCCURRENCE_COUNT: positiveInteger.max(1_000).default(3),
+    SCHEDULER_BATCH_SIZE: positiveInteger.max(10_000).default(100),
+    SCHEDULER_LOCK_KEY: Joi.number()
+      .integer()
+      .min(Number.MIN_SAFE_INTEGER)
+      .max(Number.MAX_SAFE_INTEGER)
+      .default(78_324_591),
+    NOTIFICATION_MAX_RETRIES: nonNegativeInteger.max(100).default(5),
+    SCHEDULED_MESSAGE_MAX_RETRIES: nonNegativeInteger.max(100).default(5),
+    RETRY_BASE_DELAY_MINUTES: positiveInteger.max(10_080).default(5),
+    RETRY_MAX_DELAY_MINUTES: positiveInteger
+      .max(43_200)
+      .min(Joi.ref('RETRY_BASE_DELAY_MINUTES'))
+      .default(360),
+    RECURRING_OCCURRENCE_COUNT: positiveInteger.max(1_000).default(3),
 
-  DEFAULT_TIMEZONE: Joi.string()
-    .trim()
-    .max(64)
-    .custom(validateIanaTimezone, 'IANA timezone validation')
-    .default('UTC'),
-  DEFAULT_EVENT_TIME: Joi.string()
-    .pattern(/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
-    .default('09:00:00'),
-}).unknown(true);
+    DEFAULT_TIMEZONE: Joi.string()
+      .trim()
+      .max(64)
+      .custom(validateIanaTimezone, 'IANA timezone validation')
+      .default('UTC'),
+    DEFAULT_EVENT_TIME: Joi.string()
+      .pattern(/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
+      .default('09:00:00'),
+  }).unknown(true);
 
 export class EnvironmentValidationError extends Error {
   public constructor(message: string) {
@@ -226,7 +255,9 @@ function assertStrongProductionProviderSecret(
     environment.NODE_ENV === NodeEnvironment.Production &&
     (!hasValue(value) || value.length < minimumLength || isWeakSecret(value))
   ) {
-    throw new EnvironmentValidationError(`${name} must be a strong production credential`);
+    throw new EnvironmentValidationError(
+      `${name} must be a strong production credential`,
+    );
   }
 }
 
@@ -236,28 +267,39 @@ function isCanonicalBase64Key(value: string, expectedBytes: number): boolean {
   }
 
   const decoded = Buffer.from(value, 'base64');
-  return decoded.length === expectedBytes && decoded.toString('base64') === value;
+  return (
+    decoded.length === expectedBytes && decoded.toString('base64') === value
+  );
 }
 
 function validateNumericRelationships(environment: EnvironmentVariables): void {
   if (environment.DATABASE_POOL_MIN > environment.DATABASE_POOL_MAX) {
-    throw new EnvironmentValidationError('DATABASE_POOL_MIN must not exceed DATABASE_POOL_MAX');
+    throw new EnvironmentValidationError(
+      'DATABASE_POOL_MIN must not exceed DATABASE_POOL_MAX',
+    );
   }
 
   if (environment.AUTH_THROTTLE_LIMIT > environment.THROTTLE_LIMIT) {
-    throw new EnvironmentValidationError('AUTH_THROTTLE_LIMIT must not exceed THROTTLE_LIMIT');
+    throw new EnvironmentValidationError(
+      'AUTH_THROTTLE_LIMIT must not exceed THROTTLE_LIMIT',
+    );
   }
 
-  if (environment.RETRY_BASE_DELAY_MINUTES > environment.RETRY_MAX_DELAY_MINUTES) {
+  if (
+    environment.RETRY_BASE_DELAY_MINUTES > environment.RETRY_MAX_DELAY_MINUTES
+  ) {
     throw new EnvironmentValidationError(
       'RETRY_BASE_DELAY_MINUTES must not exceed RETRY_MAX_DELAY_MINUTES',
     );
   }
 }
 
-function validateProviderConfiguration(environment: EnvironmentVariables): void {
+function validateProviderConfiguration(
+  environment: EnvironmentVariables,
+): void {
   const googleEnabled =
-    hasValue(environment.GOOGLE_CLIENT_ID) || hasValue(environment.GOOGLE_CLIENT_SECRET);
+    hasValue(environment.GOOGLE_CLIENT_ID) ||
+    hasValue(environment.GOOGLE_CLIENT_SECRET);
 
   if (googleEnabled) {
     requireEnvironmentVariables(environment, 'Google OAuth', [
@@ -265,11 +307,16 @@ function validateProviderConfiguration(environment: EnvironmentVariables): void 
       'GOOGLE_CLIENT_SECRET',
       'GOOGLE_CALLBACK_URL',
     ]);
-    assertStrongProductionProviderSecret(environment, 'GOOGLE_CLIENT_SECRET', 16);
+    assertStrongProductionProviderSecret(
+      environment,
+      'GOOGLE_CLIENT_SECRET',
+      16,
+    );
   }
 
   const gmailEnabled =
-    hasValue(environment.GMAIL_OAUTH_CLIENT_ID) || hasValue(environment.GMAIL_OAUTH_CLIENT_SECRET);
+    hasValue(environment.GMAIL_OAUTH_CLIENT_ID) ||
+    hasValue(environment.GMAIL_OAUTH_CLIENT_SECRET);
 
   if (gmailEnabled) {
     requireEnvironmentVariables(environment, 'Gmail OAuth', [
@@ -279,7 +326,11 @@ function validateProviderConfiguration(environment: EnvironmentVariables): void 
       'GMAIL_TOKEN_ENCRYPTION_KEY',
       'GMAIL_TOKEN_ENCRYPTION_KEY_ID',
     ]);
-    assertStrongProductionProviderSecret(environment, 'GMAIL_OAUTH_CLIENT_SECRET', 16);
+    assertStrongProductionProviderSecret(
+      environment,
+      'GMAIL_OAUTH_CLIENT_SECRET',
+      16,
+    );
 
     const encryptionKey = environment.GMAIL_TOKEN_ENCRYPTION_KEY;
     if (!hasValue(encryptionKey) || !isCanonicalBase64Key(encryptionKey, 32)) {
@@ -309,7 +360,9 @@ function validateProviderConfiguration(environment: EnvironmentVariables): void 
     const hasUser = hasValue(environment.SMTP_USER);
     const hasPassword = hasValue(environment.SMTP_PASS);
     if (hasUser !== hasPassword) {
-      throw new EnvironmentValidationError('SMTP_USER and SMTP_PASS must be provided together');
+      throw new EnvironmentValidationError(
+        'SMTP_USER and SMTP_PASS must be provided together',
+      );
     }
 
     if (hasPassword) {
@@ -318,7 +371,8 @@ function validateProviderConfiguration(environment: EnvironmentVariables): void 
   }
 
   const telegramEnabled =
-    hasValue(environment.TELEGRAM_BOT_TOKEN) || hasValue(environment.TELEGRAM_BOT_USERNAME);
+    hasValue(environment.TELEGRAM_BOT_TOKEN) ||
+    hasValue(environment.TELEGRAM_BOT_USERNAME);
 
   if (telegramEnabled) {
     requireEnvironmentVariables(environment, 'Telegram', [
@@ -327,11 +381,17 @@ function validateProviderConfiguration(environment: EnvironmentVariables): void 
       'TELEGRAM_WEBHOOK_SECRET',
     ]);
     assertStrongProductionProviderSecret(environment, 'TELEGRAM_BOT_TOKEN', 20);
-    assertStrongProductionProviderSecret(environment, 'TELEGRAM_WEBHOOK_SECRET', 16);
+    assertStrongProductionProviderSecret(
+      environment,
+      'TELEGRAM_WEBHOOK_SECRET',
+      16,
+    );
   }
 }
 
-export function validateEnvironment(rawEnvironment: Record<string, unknown>): EnvironmentVariables {
+export function validateEnvironment(
+  rawEnvironment: Record<string, unknown>,
+): EnvironmentVariables {
   const result = environmentSchema.validate(rawEnvironment, {
     abortEarly: false,
     allowUnknown: true,
@@ -339,7 +399,9 @@ export function validateEnvironment(rawEnvironment: Record<string, unknown>): En
   });
 
   if (result.error !== undefined) {
-    const messages = result.error.details.map((detail) => detail.message).join('; ');
+    const messages = result.error.details
+      .map((detail) => detail.message)
+      .join('; ');
     throw new EnvironmentValidationError(messages);
   }
 

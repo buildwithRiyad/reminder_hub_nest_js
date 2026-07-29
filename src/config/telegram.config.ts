@@ -13,17 +13,22 @@ export interface TelegramConfiguration {
   timeoutMs: number;
 }
 
-export const telegramConfig = registerAs('telegram', (): TelegramConfiguration => {
-  const botToken = readOptionalEnvironmentVariable('TELEGRAM_BOT_TOKEN');
-  const botUsername = readOptionalEnvironmentVariable('TELEGRAM_BOT_USERNAME');
+export const telegramConfig = registerAs(
+  'telegram',
+  (): TelegramConfiguration => {
+    const botToken = readOptionalEnvironmentVariable('TELEGRAM_BOT_TOKEN');
+    const botUsername = readOptionalEnvironmentVariable(
+      'TELEGRAM_BOT_USERNAME',
+    );
 
-  return {
-    enabled: botToken !== null && botUsername !== null,
-    botToken,
-    botUsername,
-    webhookSecret: readOptionalEnvironmentVariable('TELEGRAM_WEBHOOK_SECRET'),
-    timeoutMs: readIntegerEnvironmentVariable('TELEGRAM_TIMEOUT_MS'),
-  };
-});
+    return {
+      enabled: botToken !== null && botUsername !== null,
+      botToken,
+      botUsername,
+      webhookSecret: readOptionalEnvironmentVariable('TELEGRAM_WEBHOOK_SECRET'),
+      timeoutMs: readIntegerEnvironmentVariable('TELEGRAM_TIMEOUT_MS'),
+    };
+  },
+);
 
 export default telegramConfig;

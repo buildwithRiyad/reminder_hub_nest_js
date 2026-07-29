@@ -22,20 +22,25 @@ export interface DatabaseConfiguration {
   synchronize: false;
 }
 
-export const databaseConfig = registerAs('database', (): DatabaseConfiguration => ({
-  type: 'postgres',
-  host: readRequiredEnvironmentVariable('DATABASE_HOST'),
-  port: readIntegerEnvironmentVariable('DATABASE_PORT'),
-  name: readRequiredEnvironmentVariable('DATABASE_NAME'),
-  user: readRequiredEnvironmentVariable('DATABASE_USER'),
-  password: readRequiredEnvironmentVariable('DATABASE_PASSWORD'),
-  ssl: readBooleanEnvironmentVariable('DATABASE_SSL'),
-  pool: {
-    min: readIntegerEnvironmentVariable('DATABASE_POOL_MIN'),
-    max: readIntegerEnvironmentVariable('DATABASE_POOL_MAX'),
-  },
-  connectionTimeoutMs: readIntegerEnvironmentVariable('DATABASE_CONNECTION_TIMEOUT_MS'),
-  synchronize: false,
-}));
+export const databaseConfig = registerAs(
+  'database',
+  (): DatabaseConfiguration => ({
+    type: 'postgres',
+    host: readRequiredEnvironmentVariable('DATABASE_HOST'),
+    port: readIntegerEnvironmentVariable('DATABASE_PORT'),
+    name: readRequiredEnvironmentVariable('DATABASE_NAME'),
+    user: readRequiredEnvironmentVariable('DATABASE_USER'),
+    password: readRequiredEnvironmentVariable('DATABASE_PASSWORD'),
+    ssl: readBooleanEnvironmentVariable('DATABASE_SSL'),
+    pool: {
+      min: readIntegerEnvironmentVariable('DATABASE_POOL_MIN'),
+      max: readIntegerEnvironmentVariable('DATABASE_POOL_MAX'),
+    },
+    connectionTimeoutMs: readIntegerEnvironmentVariable(
+      'DATABASE_CONNECTION_TIMEOUT_MS',
+    ),
+    synchronize: false,
+  }),
+);
 
 export default databaseConfig;

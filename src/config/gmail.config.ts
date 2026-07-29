@@ -20,7 +20,9 @@ export interface GmailConfiguration {
 
 export const gmailConfig = registerAs('gmail', (): GmailConfiguration => {
   const clientId = readOptionalEnvironmentVariable('GMAIL_OAUTH_CLIENT_ID');
-  const clientSecret = readOptionalEnvironmentVariable('GMAIL_OAUTH_CLIENT_SECRET');
+  const clientSecret = readOptionalEnvironmentVariable(
+    'GMAIL_OAUTH_CLIENT_SECRET',
+  );
 
   return {
     enabled: clientId !== null && clientSecret !== null,
@@ -28,8 +30,12 @@ export const gmailConfig = registerAs('gmail', (): GmailConfiguration => {
     clientSecret,
     callbackUrl: readRequiredEnvironmentVariable('GMAIL_OAUTH_CALLBACK_URL'),
     scopes: readEnvironmentVariableList('GMAIL_OAUTH_SCOPES'),
-    tokenEncryptionKey: readOptionalEnvironmentVariable('GMAIL_TOKEN_ENCRYPTION_KEY'),
-    tokenEncryptionKeyId: readRequiredEnvironmentVariable('GMAIL_TOKEN_ENCRYPTION_KEY_ID'),
+    tokenEncryptionKey: readOptionalEnvironmentVariable(
+      'GMAIL_TOKEN_ENCRYPTION_KEY',
+    ),
+    tokenEncryptionKeyId: readRequiredEnvironmentVariable(
+      'GMAIL_TOKEN_ENCRYPTION_KEY_ID',
+    ),
     sendTimeoutMs: readIntegerEnvironmentVariable('GMAIL_SEND_TIMEOUT_MS'),
   };
 });

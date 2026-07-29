@@ -93,7 +93,9 @@ export interface EnvironmentVariables {
 
 export type EnvironmentVariableName = keyof EnvironmentVariables;
 
-export function readRequiredEnvironmentVariable(name: EnvironmentVariableName): string {
+export function readRequiredEnvironmentVariable(
+  name: EnvironmentVariableName,
+): string {
   const value = process.env[name]?.trim();
 
   if (value === undefined || value.length === 0) {
@@ -103,12 +105,16 @@ export function readRequiredEnvironmentVariable(name: EnvironmentVariableName): 
   return value;
 }
 
-export function readOptionalEnvironmentVariable(name: EnvironmentVariableName): string | null {
+export function readOptionalEnvironmentVariable(
+  name: EnvironmentVariableName,
+): string | null {
   const value = process.env[name]?.trim();
   return value === undefined || value.length === 0 ? null : value;
 }
 
-export function readIntegerEnvironmentVariable(name: EnvironmentVariableName): number {
+export function readIntegerEnvironmentVariable(
+  name: EnvironmentVariableName,
+): number {
   const value = readRequiredEnvironmentVariable(name);
   const parsed = Number(value);
 
@@ -119,7 +125,9 @@ export function readIntegerEnvironmentVariable(name: EnvironmentVariableName): n
   return parsed;
 }
 
-export function readBooleanEnvironmentVariable(name: EnvironmentVariableName): boolean {
+export function readBooleanEnvironmentVariable(
+  name: EnvironmentVariableName,
+): boolean {
   const value = readRequiredEnvironmentVariable(name);
 
   if (value === 'true') {
@@ -133,7 +141,9 @@ export function readBooleanEnvironmentVariable(name: EnvironmentVariableName): b
   throw new Error(`Validated environment variable ${name} is not a boolean`);
 }
 
-export function readEnvironmentVariableList(name: EnvironmentVariableName): readonly string[] {
+export function readEnvironmentVariableList(
+  name: EnvironmentVariableName,
+): readonly string[] {
   return readRequiredEnvironmentVariable(name)
     .split(/[\s,]+/)
     .filter((value) => value.length > 0);

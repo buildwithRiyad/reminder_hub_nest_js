@@ -2,11 +2,12 @@ import {
   ApplicationRole,
   GMAIL_SEND_SCOPE,
   NodeEnvironment,
-} from '../../../../src/platform/config/environment-variables';
+} from '../../../../src/config/environment-variables';
+
 import {
   EnvironmentValidationError,
   validateEnvironment,
-} from '../../../../src/platform/config/validate-environment';
+} from '../../../../src/config/validate-environment';
 
 const VALID_PRODUCTION_ENVIRONMENT: Record<string, unknown> = {
   NODE_ENV: 'production',
@@ -56,18 +57,26 @@ describe('validateEnvironment', () => {
     ['SCHEDULER_BATCH_SIZE', '0'],
     ['DEFAULT_EVENT_TIME', '24:00:00'],
   ])('rejects an unsafe value for %s', (name, value) => {
-    expect(() => validateEnvironment({ [name]: value })).toThrow(EnvironmentValidationError);
-  });
-
-  it('rejects an invalid default IANA timezone', () => {
-    expect(() => validateEnvironment({ DEFAULT_TIMEZONE: 'Mars/Olympus_Mons' })).toThrow(
-      /DEFAULT_TIMEZONE.*valid IANA timezone/u,
+    expect(() => validateEnvironment({ [name]: value })).toThrow(
+      EnvironmentValidationError,
     );
   });
 
+  it('rejects an invalid default IANA timezone', () => {
+    expect(() =>
+      validateEnvironment({ DEFAULT_TIMEZONE: 'Mars/Olympus_Mons' }),
+    ).toThrow(/DEFAULT_TIMEZONE.*valid IANA timezone/u);
+  });
+
   it.each([
-    [{ DATABASE_POOL_MAX: '1' }, /DATABASE_POOL_MIN must not exceed DATABASE_POOL_MAX/u],
-    [{ THROTTLE_LIMIT: '5' }, /AUTH_THROTTLE_LIMIT must not exceed THROTTLE_LIMIT/u],
+    [
+      { DATABASE_POOL_MAX: '1' },
+      /DATABASE_POOL_MIN must not exceed DATABASE_POOL_MAX/u,
+    ],
+    [
+      { THROTTLE_LIMIT: '5' },
+      /AUTH_THROTTLE_LIMIT must not exceed THROTTLE_LIMIT/u,
+    ],
     [
       { RETRY_BASE_DELAY_MINUTES: '500' },
       /RETRY_BASE_DELAY_MINUTES must not exceed RETRY_MAX_DELAY_MINUTES/u,
@@ -86,7 +95,8 @@ describe('validateEnvironment', () => {
   });
 
   it('rejects placeholder or weak production secrets without exposing them', () => {
-    const weakJwtSecret = 'development-only-secret-change-before-use-32-bytes-minimum';
+    const weakJwtSecret =
+      'development-only-secret-change-before-use-32-bytes-minimum';
     const weakDatabasePassword = 'reminder_dev_password';
 
     expect(() =>
@@ -117,9 +127,9 @@ describe('validateEnvironment', () => {
   });
 
   it('rejects partially configured Google OAuth credentials', () => {
-    expect(() => validateEnvironment({ GOOGLE_CLIENT_ID: 'google-client-id' })).toThrow(
-      /Google OAuth.*GOOGLE_CLIENT_SECRET.*missing/u,
-    );
+    expect(() =>
+      validateEnvironment({ GOOGLE_CLIENT_ID: 'google-client-id' }),
+    ).toThrow(/Google OAuth.*GOOGLE_CLIENT_SECRET.*missing/u);
   });
 
   it('requires a valid encryption key when Gmail OAuth is enabled', () => {
@@ -129,7 +139,9 @@ describe('validateEnvironment', () => {
         GMAIL_OAUTH_CLIENT_SECRET: 'gmail-client-secret',
         GMAIL_TOKEN_ENCRYPTION_KEY: 'not-a-32-byte-key',
       }),
-    ).toThrow(/GMAIL_TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key/u);
+    ).toThrow(
+      /GMAIL_TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key/u,
+    );
   });
 
   it('rejects Gmail scopes broader than send-only access', () => {
