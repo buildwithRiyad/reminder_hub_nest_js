@@ -1,0 +1,110 @@
+{
+  "name": "reminder-platform-backend",
+  "version": "0.1.0",
+  "description": "Production NestJS backend workspace for the Reminder Platform.",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" README.md package.json nest-cli.json \"tsconfig*.json\" eslint.config.mjs .prettierrc --ignore-unknown --cache --no-error-on-unmatched-pattern",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" README.md package.json nest-cli.json \"tsconfig*.json\" eslint.config.mjs .prettierrc --ignore-unknown --cache --no-error-on-unmatched-pattern",
+    "start": "npm run start:api",
+    "start:dev": "nest start --watch",
+    "start:api": "node dist/main.js",
+    "start:worker": "node dist/worker.js",
+    "lint": "eslint \"{src,test}/**/*.ts\" --max-warnings=0 --no-error-on-unmatched-pattern",
+    "test": "npm run test:unit",
+    "test:unit": "jest --runInBand --passWithNoTests --testPathIgnorePatterns=\"/test/(integration|e2e)/\"",
+    "test:integration": "jest --runInBand --passWithNoTests --testPathPattern=\"/test/integration/.*\\.integration-spec\\.ts$\"",
+    "test:e2e": "jest --runInBand --passWithNoTests --testPathPattern=\"/test/e2e/.*\\.e2e-spec\\.ts$\"",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage --runInBand",
+    "typeorm": "typeorm-ts-node-commonjs -d src/database/data-source.ts",
+    "migration:generate": "npm run typeorm -- migration:generate",
+    "migration:run": "npm run typeorm -- migration:run",
+    "migration:revert": "npm run typeorm -- migration:revert"
+  },
+  "dependencies": {
+    "@nestjs/axios": "4.0.1",
+    "@nestjs/common": "11.1.28",
+    "@nestjs/config": "4.0.4",
+    "@nestjs/core": "11.1.28",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/passport": "11.0.5",
+    "@nestjs/platform-express": "11.1.28",
+    "@nestjs/schedule": "6.1.3",
+    "@nestjs/swagger": "11.4.6",
+    "@nestjs/throttler": "6.5.0",
+    "@nestjs/typeorm": "11.0.3",
+    "axios": "1.18.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "cookie-parser": "1.4.7",
+    "googleapis": "173.0.0",
+    "helmet": "8.3.0",
+    "luxon": "3.7.2",
+    "nest-winston": "1.10.2",
+    "nodemailer": "7.0.13",
+    "passport": "0.7.0",
+    "passport-google-oauth20": "2.0.0",
+    "passport-jwt": "4.0.1",
+    "pg": "8.22.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "typeorm": "0.3.31",
+    "winston": "3.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@nestjs/cli": "11.0.24",
+    "@nestjs/schematics": "11.1.0",
+    "@nestjs/testing": "11.1.28",
+    "@types/cookie-parser": "1.4.10",
+    "@types/jest": "29.5.14",
+    "@types/luxon": "3.7.2",
+    "@types/node": "20.19.43",
+    "@types/nodemailer": "7.0.12",
+    "@types/passport-google-oauth20": "2.0.17",
+    "@types/passport-jwt": "4.0.1",
+    "@types/supertest": "6.0.3",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-prettier": "5.5.6",
+    "globals": "16.5.0",
+    "jest": "29.7.0",
+    "prettier": "3.9.6",
+    "supertest": "7.2.2",
+    "ts-jest": "29.4.12",
+    "ts-node": "10.9.2",
+    "tsconfig-paths": "4.2.0",
+    "typeorm-ts-node-commonjs": "0.3.20",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.65.0"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": ".",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": "tsconfig.json"
+        }
+      ]
+    },
+    "collectCoverageFrom": [
+      "src/**/*.(t|j)s"
+    ],
+    "coverageDirectory": "coverage",
+    "testEnvironment": "node"
+  }
+}
